@@ -1,0 +1,33 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Shared;
+
+final class Logger
+{
+    public function __construct(private readonly string $logFile)
+    {
+        $dir = dirname($this->logFile);
+        if (!is_dir($dir)) {
+            mkdir($dir, 0775, true);
+        }
+    }
+
+    public function info(string $message, array $context = []): void
+    {
+        $this->write('INFO', $message, $context);
+    }
+
+    public function error(string $message, array $context = []): void
+    {
+        $this->write('ERROR', $message, $context);
+    }
+
+    private function write(string $level, string $message, array $context): void
+    {
+        $payload = $context === [] ? '' : ' ' . json_encode($context, JSON_UNESCAPED_UNICODE);
+        $line = sprintf("[%s] %s %s%s\n", date('c'), $level, $message, $payload);
+        file_put_contents($this->logFile, $line, FILE_APPEND | LOCK_EX);
+    }
+}
